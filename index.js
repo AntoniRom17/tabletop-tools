@@ -28,7 +28,7 @@ function isHidden(hiding, aware) {
  * @returns {boolean} whether the strike hits
  */
 function doesStrikeHit(attack, ac) {
-  return attack ≥ ac; 
+  return attack >= ac; 
 }
 
 /**
@@ -39,7 +39,7 @@ function doesStrikeHit(attack, ac) {
  * @returns {boolean} whether the strike is a critical hit
  */
 function doesStrikeCrit(attack, ac) {
-  return attack ≥ ac +10;
+  return attack >= ac +10;
 }
 
 /**
@@ -77,7 +77,15 @@ function heal(maxHp, currentHp, healAmount) {
  * @returns {number} the character's proficiency bonus
  */
 function getProficiencyBonus(level, rank) {
-  // TODO
+  const bonus = {
+    untrained: 0,
+    trained: level + 2,
+    expert: level + 4,
+    master: level + 6,
+    legendary: level + 8,
+  };
+
+  return bonus[rank];
 }
 
 /**
@@ -91,7 +99,13 @@ function getProficiencyBonus(level, rank) {
  * @returns {number} the cover bonus to AC
  */
 function getCoverBonus(behindObstacle, takingCover) {
-  // TODO
+  if (!behindObstacle) {
+    return 0;
+  } else if (takingCover) {
+    return 4;
+  } else {
+    return 2;
+  }
 }
 
 /**
@@ -107,8 +121,19 @@ function getCoverBonus(behindObstacle, takingCover) {
  * @returns {number} the creature's remaining HP after taking damage
  */
 function getRemainingHp(maxHp, currentHp, damage) {
-  // TODO
+  if (damage >= maxHp * 2) {
+    return -1;
+  }
+
+  const remainingHp = currentHp - damage;
+
+  if (remainingHp <= 0) {
+    return 0;
+  } else {
+    return remainingHp;
+  }
 }
+
 
 /**
  * All creatures can see in bright light.
@@ -119,7 +144,21 @@ function getRemainingHp(maxHp, currentHp, damage) {
  * @returns {boolean} whether the creature can see
  */
 function canSee(light, vision) {
-  // TODO
+  if (vision === "dark") {
+    return true;
+  } else if (vision === "low-light") {
+    if (light === "bright" || light === "dim") {
+      return true;
+    } else {
+      return false;
+    }
+  } else {
+    if (light === "bright") {
+      return true;
+    } else {
+      return false;
+    }
+  }
 }
 
 /**
@@ -133,5 +172,11 @@ function canSee(light, vision) {
  * @returns {number} damage dealt by the strike
  */
 function getStrikeDamage(attack, ac, damage) {
-  // TODO
+  if (!doesStrikeHit(attack, ac)) {
+    return 0;
+  } else if (doesStrikeCrit(attack, ac)) {
+    return damage * 2;
+  } else {
+    return damage;
+  }
 }
